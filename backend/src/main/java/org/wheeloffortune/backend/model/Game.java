@@ -33,7 +33,7 @@ public class Game {
         if (gameActive) {
             throw new IllegalStateException("Game is currently active");
         }
-        If(player1 == null || player2 == null || player3 == null || puzzle == null) {
+        if(player1 == null || player2 == null || player3 == null || puzzle == null) {
             throw new IllegalStateException("Three players and puzzle required");
         }
     // A type of queue in order to add and clear players. 3 Players is mandatory for the game to start
