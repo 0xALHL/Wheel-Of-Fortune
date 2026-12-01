@@ -12,6 +12,7 @@ public class Round1 {
 
     private Puzzle puzzle;
     private boolean completed;
+    private Player winner;
 
     // Initalized Round 1 with its puzzle
     public Round1(Puzzle puzzle) {
@@ -33,8 +34,10 @@ public class Round1 {
         throw new IllegalArgumentException("Winner cannot be null");
 
     } 
-    this.winner = winner;
-    this.completed = true;
+   
+        this.winner = winner;
+        this.completed = true;
+        winner.bankRoundEarnings();
 
     }
 }
