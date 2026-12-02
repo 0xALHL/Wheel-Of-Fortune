@@ -1,51 +1,66 @@
 package org.wheeloffortune.backend.model;
+
 import lombok.Getter;
 import lombok.Setter;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import java.utli.List;
+
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+
 @Getter
-@Setter
-@AllArgsConstructor 
-@NoArgsConstructor
 public class Game {
-    // Using an Array to store players that are in each game
-    private List<Player> players =  new ArrayList<>();
 
-    private int currentPlayerIndex = 0;
+    private static final int REQUIRED_PLAYERS = 3;
+
+    @Setter
+    private Long id;
+
+    private final List<Player> players = new ArrayList<>();
+    private int currentPlayerIndex;
     private Round1 round1;
+    private boolean gameActive;
 
-    private boolean gameActive = false;
+    public List<Player> getPlayers() {
+        return Collections.unmodifiableList(players);
+    }
 
-    // Helper Method to get current player
     public Player getCurrentPlayer() {
-        if (players == null || players.isEmpty())
-            throw new IllegalStateException("No players in the game");
-
+        requireActiveGame();
+        return players.get(currentPlayerIndex);
     }
 
-    return players.get(currentPlayerIndex);
+    public void startGame(Player p1, Player p2, Player p3, Puzzle puzzle) {
+        startGame(List.of(p1, p2, p3), puzzle);
+    }
 
+    public void startGame(List<Player> newPlayers, Puzzle puzzle) {
+        Objects.requireNonNull(newPlayers, "players must not be null");
+        Objects.requireNonNull(puzzle, "puzzle must not be null");
+        if (newPlayers.size() != REQUIRED_PLAYERS) {
+            throw new IllegalArgumentException(
+                    "A game needs exactly " + REQUIRED_PLAYERS + " players");
+        }
 
-    // Method for making sure we are starting game with 3 players
-    public void startGame(player1, player2, player3, Puzzle puzzle){
-        if (gameActive) {
-            throw new IllegalStateException("Game is currently active");
-        }
-        if(player1 == null || player2 == null || player3 == null || puzzle == null) {
-            throw new IllegalStateException("Three players and puzzle required");
-        }
-    // A type of queue in order to add and clear players. 3 Players is mandatory for the game to start
         players.clear();
-        players.add(Player1);
-        players.add(Player2);
-        players.add(Player3);
+        players.addAll(newPlayers);
+        currentPlayerIndex = 0;
+        round1 = new Round1(puzzle);
+        gameActive = true;
     }
 
-    currentPlayerIndex = 0;
-    round1 = new round1(puzzle, false);
-    gameActive = true;
+    public void nextPlayer() {
+        requireActiveGame();
+        currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+    }
 
+    public void endGame() {
+        gameActive = false;
+    }
 
+    private void requireActiveGame() {
+        if (!gameActive) {
+            throw new IllegalStateException("Game has not been started");
+        }
+    }
 }

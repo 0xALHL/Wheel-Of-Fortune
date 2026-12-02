@@ -1,56 +1,44 @@
 package org.wheeloffortune.backend.model;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-@Getter
-@Setter
-@AllArgsConstructor 
-@NoArgsConstructor
+
+import java.util.List;
+import java.util.Objects;
+import java.util.Random;
+
 public class Wheel {
 
-    // List of all wheel landing spots
-    private final List<String> segments = List.of(
-        "$2500",
-        "WILD CARD",
-        "$900",
-        "$700",
-        "$600",
-        "$650",
-        "PRIZE",
-        "$700",
-        "MILLION DOLLAR",
-        "$600",
-        "$550",
-        "$500",
-        "$600",
-        "BANKRUPT",
-        "$650",
-        "$850",
-        "$700",
-        "LOSE A TURN",
-        "$800",
-        "$500",
-        "$650",
-        "$500",
-        "$900",
-        "BANKRUPT"
+    public static final String BANKRUPT = "BANKRUPT";
+    public static final String LOSE_A_TURN = "LOSE A TURN";
+
+    private static final List<String> SEGMENTS = List.of(
+            "$2500", "WILD CARD", "$900", "$700", "$600", "$650",
+            "PRIZE", "$700", "MILLION DOLLAR", "$600", "$550", "$500",
+            "$600", BANKRUPT, "$650", "$850", "$700", LOSE_A_TURN,
+            "$800", "$500", "$650", "$500", "$900", BANKRUPT
     );
 
-    private final Random random = new Random();
+    private final Random random;
 
-    // Randomly select a wheel segment
+    public Wheel() {
+        this(new Random());
+    }
+
+    public Wheel(Random random) {
+        this.random = Objects.requireNonNull(random, "random must not be null");
+    }
+
     public int spin() {
-        return random.nextInt(segments.size());
+        return random.nextInt(SEGMENTS.size());
     }
 
-    // Get the result of the selected segment
     public String getOutcome(int index) {
-        return segments.get(index);
+        if (index < 0 || index >= SEGMENTS.size()) {
+            throw new IllegalArgumentException(
+                    "Segment index must be between 0 and " + (SEGMENTS.size() - 1));
+        }
+        return SEGMENTS.get(index);
     }
 
-    // Provide the wheel layout to the frontend
     public List<String> getSegments() {
-        return segments;
+        return SEGMENTS;
     }
 }

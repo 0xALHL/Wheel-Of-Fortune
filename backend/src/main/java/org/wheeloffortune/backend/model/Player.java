@@ -1,45 +1,46 @@
 package org.wheeloffortune.backend.model;
+
 import lombok.Getter;
-import lombok.Setter;
 import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
+import lombok.Setter;
+
 @Getter
-@Setter
-@AllArgsConstructor 
 @NoArgsConstructor
 public class Player {
 
-    // Encapsulation for variables
+    @Setter
+    private Long id;
+
+    @Setter
     private String firstName;
+
+    @Setter
     private String lastName;
 
-    // This represents dollars ?
     private int roundEarnings;
     private int totalEarnings;
 
-        // Update the round earnings by adding the amount to the current round earnings
+    public Player(String firstName, String lastName) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+    }
+
     public void updateRoundEarnings(int amount) {
-
-        if (amount < 0) {
-            throw new IllegalArgumentException("Earnings can't be negative");
-        }
-
-        this.roundEarnings += amount;
-
+        roundEarnings += amount;
     }
 
-    // Reset the round earnings to zero
     public void resetRoundEarnings() {
-        this.roundEarnings = 0;
+        roundEarnings = 0;
     }
 
-    // Bank the round earnings by adding them to the total earnings and resetting
     public void bankRoundEarnings() {
-
-        this.totalEarnings += this.roundEarnings;
-        resetRoundEarnings();
-
+        totalEarnings += roundEarnings;
+        roundEarnings = 0;
     }
 
-       
+    public String getFullName() {
+        String first = firstName == null ? "" : firstName.trim();
+        String last = lastName == null ? "" : lastName.trim();
+        return (first + " " + last).trim();
+    }
 }

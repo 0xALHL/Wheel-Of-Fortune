@@ -1,82 +1,81 @@
 package org.wheeloffortune.backend.model;
+
 import lombok.Getter;
 import lombok.Setter;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import java.util.Set;
+
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+
 @Getter
-@Setter
-@AllArgsConstructor 
-@NoArgsConstructor
 public class Puzzle {
 
-    private String anwser;
-    private String category;
-    private Set<Character> guessedletters = new HashSet<>();
+    @Setter
+    private Long id;
 
-    // Some Helper methods
-        
-     public int guessLetter(char letter) {
+    private final String answer;
+    private final String category;
+    private final Set<Character> guessedLetters = new HashSet<>();
 
+    public Puzzle(String answer, String category) {
         if (answer == null || answer.isBlank()) {
-            throw new IllegalStateException(
-                "Puzzle has no answer"
-            );
+            throw new IllegalArgumentException("Answer must not be blank.");
         }
+        if (category == null || category.isBlank()) {
+            throw new IllegalArgumentException("Category must not be blank.");
+        }
+        this.answer = answer.trim().toUpperCase(Locale.ROOT);
+        this.category = category.trim();
+    }
 
+    public Set<Character> getGuessedLetters() {
+        return Collections.unmodifiableSet(guessedLetters);
+    }
+
+    public int guessLetter(char letter) {
         char guess = Character.toUpperCase(letter);
 
-        if (guess < 'A' || guess > 'Z') {
-            throw new IllegalArgumentException(
-                "Guess must be a letter A-Z"
-            );
+        if (!Character.isLetter(guess)) {
+            throw new IllegalArgumentException("Enter a letter.");
         }
-
         if (!guessedLetters.add(guess)) {
-            throw new IllegalArgumentException(
-                "Letter already guessed"
-            );
+            throw new IllegalArgumentException("Letter already guessed.");
         }
 
-        int count = 0;
-
-        for (char c : answer.toUpperCase(Locale.ROOT).toCharArray()) {
-            if (c == guess) {
-                count++;
-            }
-        }
-
-        return count;
+        return countOccurrences(guess);
     }
 
-    // Display guessed letters and hide remaining letters
     public String getRevealedPuzzle() {
+        StringBuilder result = new StringBuilder();
 
-        StringBuilder revealed = new StringBuilder();
-
-        for (char c : answer.toUpperCase(Locale.ROOT).toCharArray()) {
-
-            if (!Character.isLetter(c) || guessedLetters.contains(c)) {
-                revealed.append(c);
-            } else {
-                revealed.append('_');
-            }
+        for (char c : answer.toCharArray()) {
+            result.append(isHidden(c) ? '_' : c);
         }
 
-        return revealed.toString();
+        return result.toString();
     }
 
-    // Check whether all letters have been revealed
     public boolean isSolved() {
-
-        for (char c : answer.toUpperCase(Locale.ROOT).toCharArray()) {
-
-            if (Character.isLetter(c) && !guessedLetters.contains(c)) {
+        for (char c : answer.toCharArray()) {
+            if (isHidden(c)) {
                 return false;
             }
         }
-
         return true;
+    }
+
+    private boolean isHidden(char c) {
+        return Character.isLetter(c) && !guessedLetters.contains(c);
+    }
+
+    private int countOccurrences(char target) {
+        int count = 0;
+        for (char c : answer.toCharArray()) {
+            if (c == target) {
+                count++;
+            }
+        }
+        return count;
     }
 }
