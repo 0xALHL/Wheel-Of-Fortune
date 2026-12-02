@@ -12,6 +12,11 @@ button {
   color: navy;
 }
 
+.playerBox.currentPlayer {
+  border-color: #218838;
+  box-shadow: 0 0 0 2px rgba(33, 136, 56, 0.22);
+}
+
 .guessRow {
   margin: 6px 0;
 }
@@ -34,6 +39,12 @@ button {
 .guessRow button:hover,
 #btnNewGame:hover {
   background-color: navy;
+}
+
+.guessRow button:disabled,
+#btnNewGame:disabled {
+  background-color: #6c757d;
+  cursor: not-allowed;
 }
 
 #wheel {

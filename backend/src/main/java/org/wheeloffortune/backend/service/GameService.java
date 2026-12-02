@@ -128,10 +128,9 @@ public class GameService {
         if (outcome.startsWith("$")) {
             session.spinValue = parseCash(outcome);
         } else if (outcome.equals(Wheel.BANKRUPT)) {
-            game.getCurrentPlayer().resetRoundEarnings();
-            game.nextPlayer();
+            game.bankruptCurrentPlayer();
         } else if (outcome.equals(Wheel.LOSE_A_TURN)) {
-            game.nextPlayer();
+            game.loseCurrentTurn();
         } else {
             // WILD CARD, PRIZE, MILLION DOLLAR: treated as a flat cash value for now
             session.spinValue = SPECIAL_SEGMENT_VALUE;
@@ -167,7 +166,7 @@ public class GameService {
         if (occurrences > 0) {
             game.getCurrentPlayer().updateRoundEarnings(earned);
         } else {
-            game.nextPlayer();
+            game.loseCurrentTurn();
         }
 
         return new GuessResult(
@@ -208,7 +207,7 @@ public class GameService {
         int occurrences = puzzle.guessLetter(guess);
 
         if (occurrences == 0) {
-            game.nextPlayer();
+            game.loseCurrentTurn();
         }
 
         return new GuessResult(
@@ -226,7 +225,7 @@ public class GameService {
 
         if (answer == null || !puzzle.getAnswer().equalsIgnoreCase(answer.trim())) {
             session.spinValue = 0;
-            game.nextPlayer();
+            game.loseCurrentTurn();
 
             return new SolveResult(
                     false, "Incorrect solution. Turn passed.", null, 0);

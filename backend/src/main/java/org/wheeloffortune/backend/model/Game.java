@@ -54,6 +54,15 @@ public class Game {
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
     }
 
+    public void bankruptCurrentPlayer() {
+        getCurrentPlayer().resetRoundEarnings();
+        nextPlayer();
+    }
+
+    public void loseCurrentTurn() {
+        nextPlayer();
+    }
+
     public void endGame() {
         gameActive = false;
     }
