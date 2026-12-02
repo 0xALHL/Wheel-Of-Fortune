@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import LeaderboardModal from './LeaderboardModal';
 
 const puzzles = [
   { category: 'THING', answer: 'COMPUTER MOUSE' },
@@ -27,13 +28,69 @@ function App() {
   const [spinValue, setSpinValue] = useState(0);
   const [wheelResult, setWheelResult] = useState('Spin that wheel!');
 
-  const finishPuzzle = (bankAmount = roundEarnings) => {
-    if (gameOver) return;
-    setGameOver(true);
-    setTotalEarnings((total) => total + bankAmount);
-    setRoundEarnings(0);
-    setMessage(`Congratulations! You solved the puzzle and banked $${bankAmount}!`);
-  };
+    const [showLeaderboard, setShowLeaderboard] = useState(false);
+const [leaderboard, setLeaderboard] = useState(() => {
+  try {
+    const saved = window.localStorage.getItem('wof_all_time_leaderboard');
+    return saved ? JSON.parse(saved) : [];
+  } catch {
+    return [];
+  }
+});
+
+useEffect(() => {
+  try {
+    window.localStorage.setItem('wof_all_time_leaderboard', JSON.stringify(leaderboard));
+  } catch {
+   
+  }
+}, [leaderboard]);
+
+const recordLeaderboardWin = (playerName, gameWinnings) => {
+  const safeAmount = Math.max(0, Number(gameWinnings) || 0);
+  setLeaderboard((prev) => {
+    const existingIndex = prev.findIndex(
+      (item) => item.playerName.toLowerCase() === playerName.toLowerCase()
+    );
+
+    if (existingIndex === -1) {
+      return [
+        ...prev,
+        {
+          playerName,
+          allTimeWinnings: safeAmount,
+          bestGameWinnings: safeAmount,
+          gamesPlayed: 1,
+        },
+      ];
+    }
+
+    return prev.map((item, idx) =>
+      idx === existingIndex
+        ? {
+            ...item,
+            allTimeWinnings: item.allTimeWinnings + safeAmount,
+            bestGameWinnings: Math.max(item.bestGameWinnings, safeAmount),
+            gamesPlayed: item.gamesPlayed + 1,
+          }
+        : item
+    );
+  });
+};
+
+const clearLeaderboard = () => {
+  setLeaderboard([]);
+  window.localStorage.removeItem('wof_all_time_leaderboard');
+};
+
+ const finishPuzzle = (bankAmount = roundEarnings) => {
+  if (gameOver) return;
+  setGameOver(true);
+  setTotalEarnings((total) => total + bankAmount);
+  setRoundEarnings(0);
+  recordLeaderboardWin('Player 1', bankAmount);
+  setMessage(`Congratulations! You solved the puzzle and banked $${bankAmount}!`);
+};
 
   const startNewPuzzle = () => {
     let nextPuzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
@@ -209,8 +266,11 @@ function App() {
             <input id="solveGuess" type="text" value={solveGuess} onChange={(event) => setSolveGuess(event.target.value)} onKeyDown={(event) => handleEnter(event, solvePuzzle)} />
             <button type="button" onClick={solvePuzzle}>Solve</button>
           </div>
-          <div className="guessRow buttonRow">
+         <div className="guessRow buttonRow">
             <button type="button" id="btnNewGame" onClick={startNewPuzzle}>New Puzzle</button>
+            <button type="button" id="btnLeaderboard" onClick={() => setShowLeaderboard((open) => !open)}>
+              {showLeaderboard ? 'Hide Leaderboard' : 'Leaderboard'}
+            </button>
           </div>
         </section>
 
@@ -226,6 +286,14 @@ function App() {
             </section>
           ))}
         </section>
+
+<LeaderboardModal
+          entries={leaderboard}
+          isOpen={showLeaderboard}
+          onClose={() => setShowLeaderboard(false)}
+          onClear={clearLeaderboard}
+        />
+
       </main>
     </>
   );
