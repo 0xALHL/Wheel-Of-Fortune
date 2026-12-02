@@ -26,7 +26,7 @@ public class Game {
     }
 
     public Player getCurrentPlayer() {
-        requireActiveGame();
+        requireGameStarted();
         return players.get(currentPlayerIndex);
     }
 
@@ -55,6 +55,7 @@ public class Game {
     }
 
     public void bankruptCurrentPlayer() {
+        requireActiveGame();
         getCurrentPlayer().resetRoundEarnings();
         nextPlayer();
     }
@@ -69,6 +70,12 @@ public class Game {
 
     private void requireActiveGame() {
         if (!gameActive) {
+            throw new IllegalStateException("Game has not been started");
+        }
+    }
+
+    private void requireGameStarted() {
+        if (round1 == null || players.size() != REQUIRED_PLAYERS) {
             throw new IllegalStateException("Game has not been started");
         }
     }

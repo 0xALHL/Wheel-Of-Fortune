@@ -48,6 +48,7 @@ public class GameService {
             String revealedPuzzle,
             String category,
             boolean completed,
+            String winner,
             List<PlayerView> players) {}
 
     public record SpinResult(
@@ -61,7 +62,9 @@ public class GameService {
             int occurrences,
             int moneyEarned,
             String revealedPuzzle,
-            String currentPlayer) {}
+            String currentPlayer,
+            boolean completed,
+            String winner) {}
 
     public record SolveResult(
             boolean correct,
@@ -94,7 +97,8 @@ public class GameService {
     public GameView getGameState(Long gameId) {
         Game game = getGame(gameId);
         Player current = game.getCurrentPlayer();
-        Puzzle puzzle = game.getRound1().getPuzzle();
+        Round1 round = game.getRound1();
+        Puzzle puzzle = round.getPuzzle();
 
         List<PlayerView> players = game.getPlayers().stream()
                 .map(p -> new PlayerView(
@@ -110,7 +114,8 @@ public class GameService {
                 current.getTotalEarnings(),
                 puzzle.getRevealedPuzzle(),
                 puzzle.getCategory(),
-                game.getRound1().isCompleted(),
+                round.isCompleted(),
+                round.getWinner() == null ? null : round.getWinner().getFullName(),
                 players);
     }
 
@@ -158,13 +163,23 @@ public class GameService {
         }
 
         Puzzle puzzle = game.getRound1().getPuzzle();
+        Player currentPlayer = game.getCurrentPlayer();
 
         int occurrences = puzzle.guessLetter(guess);
         int earned = session.spinValue * occurrences;
         session.spinValue = 0;
+        boolean completed = false;
+        String winner = null;
 
         if (occurrences > 0) {
-            game.getCurrentPlayer().updateRoundEarnings(earned);
+            currentPlayer.updateRoundEarnings(earned);
+            if (puzzle.isSolved()) {
+                completeGame(game, session, currentPlayer);
+                completed = true;
+                winner = currentPlayer.getFullName();
+            } else {
+                game.loseCurrentTurn();
+            }
         } else {
             game.loseCurrentTurn();
         }
@@ -174,7 +189,9 @@ public class GameService {
                 occurrences,
                 earned,
                 puzzle.getRevealedPuzzle(),
-                game.getCurrentPlayer().getFullName());
+                game.getCurrentPlayer().getFullName(),
+                completed,
+                winner);
     }
 
     public GuessResult buyVowel(Long gameId, char letter) {
@@ -205,9 +222,15 @@ public class GameService {
 
         player.updateRoundEarnings(-VOWEL_COST);
         int occurrences = puzzle.guessLetter(guess);
+        boolean completed = false;
+        String winner = null;
 
         if (occurrences == 0) {
             game.loseCurrentTurn();
+        } else if (puzzle.isSolved()) {
+            completeGame(game, session, player);
+            completed = true;
+            winner = player.getFullName();
         }
 
         return new GuessResult(
@@ -215,7 +238,9 @@ public class GameService {
                 occurrences,
                 -VOWEL_COST,
                 puzzle.getRevealedPuzzle(),
-                game.getCurrentPlayer().getFullName());
+                game.getCurrentPlayer().getFullName(),
+                completed,
+                winner);
     }
 
     public SolveResult solvePuzzle(Long gameId, String answer) {
@@ -232,17 +257,7 @@ public class GameService {
         }
 
         Player winner = game.getCurrentPlayer();
-
-        for (Player p : game.getPlayers()) {
-            if (p != winner) {
-                p.resetRoundEarnings();
-            }
-        }
-        winner.bankRoundEarnings();
-
-        game.getRound1().completeRound(winner);
-        game.endGame();
-        sessions.remove(gameId);
+        completeGame(game, session, winner);
 
         return new SolveResult(
                 true, "Puzzle solved!", winner.getFullName(),
@@ -256,6 +271,18 @@ public class GameService {
         }
 
         return playerRepository.save(new Player(firstName.trim(), lastName.trim()));
+    }
+
+    private void completeGame(Game game, GameSession session, Player winner) {
+        for (Player player : game.getPlayers()) {
+            if (player != winner) {
+                player.resetRoundEarnings();
+            }
+        }
+        winner.bankRoundEarnings();
+        game.getRound1().completeRound(winner);
+        game.endGame();
+        sessions.remove(game.getId(), session);
     }
 
     private int parseCash(String outcome) {

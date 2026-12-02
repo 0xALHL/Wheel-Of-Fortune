@@ -24,6 +24,7 @@ function App() {
   const [vowelGuess, setVowelGuess] = useState('');
   const [solveGuess, setSolveGuess] = useState('');
   const [gameOver, setGameOver] = useState(false);
+  const [winner, setWinner] = useState(null);
   const [rotation, setRotation] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
   const [spinValue, setSpinValue] = useState(0);
@@ -87,6 +88,7 @@ const clearLeaderboard = () => {
  const finishPuzzle = (bankAmount = roundEarnings[currentPlayerIndex]) => {
   if (gameOver) return;
   setGameOver(true);
+  setWinner(`Player ${currentPlayerIndex + 1}`);
   setTotalEarnings((totals) => totals.map((amount, index) =>
     index === currentPlayerIndex ? amount + bankAmount : amount
   ));
@@ -114,6 +116,7 @@ const clearLeaderboard = () => {
     setRoundEarnings([0, 0, 0]);
     setCurrentPlayerIndex(0);
     setGameOver(false);
+    setWinner(null);
     setSpinValue(0);
     setMessage('Guess a consonant or solve the puzzle.');
     setLetterGuess('');
@@ -125,6 +128,7 @@ const clearLeaderboard = () => {
   const checkBoard = (letters, bankAmount = roundEarnings[currentPlayerIndex]) => {
     const allRevealed = [...puzzle.answer].every((character) => character === ' ' || letters.includes(character));
     if (allRevealed) finishPuzzle(bankAmount);
+    return allRevealed;
   };
 
   const guessLetter = () => {
@@ -149,9 +153,11 @@ const clearLeaderboard = () => {
       setRoundEarnings((earnings) => earnings.map((amount, index) =>
         index === currentPlayerIndex ? amount + winnings : amount
       ));
-      setMessage(`Correct! The letter ${letter} appears ${occurrences} time(s). You earned $${winnings}.`);
       setSpinValue(0);
-      checkBoard(nextGuesses, updatedRoundEarnings);
+      const puzzleSolved = checkBoard(nextGuesses, updatedRoundEarnings);
+      if (!puzzleSolved) {
+        passTurn(`Correct! The letter ${letter} appears ${occurrences} time(s). You earned $${winnings}. This spin is over.`);
+      }
     } else {
       passTurn(`Sorry, ${letter} is not in the puzzle. Your turn is over.`);
     }
@@ -257,6 +263,7 @@ const clearLeaderboard = () => {
             </div>
             <div id="category">{puzzle.category}</div>
             <div id="message" role="status" aria-live="polite">{message}</div>
+            {winner && <p id="winnerMessage" role="status" aria-live="polite">Winner: {winner}</p>}
           </section>
 
           <section id="wheelSection" aria-label="Prize wheel">
