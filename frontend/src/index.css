@@ -24,6 +24,111 @@ button {
   font-weight: bold;
 }
 
+#leaderboardSection {
+  max-width: 980px;
+  margin: 22px auto;
+  padding: 18px;
+  color: navy;
+  background: #d1b5ff91;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.3), 0 0 0 2px rgba(255, 201, 60, 0.16);
+}
+
+.leaderboardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gold-dark);
+}
+
+.leaderboardHeader h2 {
+  margin: 0;
+}
+
+.leaderboardHeader > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.leaderboardHeader button {
+  padding: 8px 12px;
+  color: var(--stage-deep);
+  background: linear-gradient(180deg, var(--gold), #e0a200);
+  border: 2px solid var(--gold-dark);
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.leaderboardHeader button:hover {
+  background: var(--gold);
+  box-shadow: 0 0 0 2px rgba(255, 201, 60, 0.28);
+}
+
+.leaderboardTableWrap {
+  overflow-x: auto;
+  margin-top: 14px;
+}
+
+#leaderboardSection table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  background: #faf8f1;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#leaderboardSection th,
+#leaderboardSection td {
+  padding: 11px 13px;
+  text-align: left;
+  border-bottom: 1px solid #c6d8e8;
+}
+
+#leaderboardSection th {
+  color: white;
+  background: #4a80e8;
+  font-size: 0.92rem;
+}
+
+#leaderboardSection tbody tr:nth-child(even) {
+  background: #eef6fc;
+}
+
+#leaderboardSection tbody tr:first-child {
+  background: #d5e8d4;
+}
+
+#leaderboardSection tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.leaderboardRank {
+  display: inline-block;
+  min-width: 34px;
+  padding: 3px 7px;
+  color: navy;
+  background: #d1e5f4;
+  border-radius: 999px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.leaderboardRank.topRank {
+  color: var(--stage-deep);
+  background: var(--gold);
+}
+
+.leaderboardEmpty {
+  margin: 14px 0 2px;
+  color: navy;
+}
+
 .guessRow {
   margin: 6px 0;
 }
@@ -87,5 +192,14 @@ button {
   .guessRow label {
     display: block;
     min-width: 0;
+  }
+
+  #leaderboardSection {
+    padding: 12px;
+  }
+
+  .leaderboardHeader {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

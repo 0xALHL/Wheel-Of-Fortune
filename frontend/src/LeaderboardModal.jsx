@@ -22,30 +22,32 @@ export default function LeaderboardModal({ entries = [], isOpen, onClose, onClea
       </div>
 
       {sortedEntries.length === 0 ? (
-        <p>No winnings recorded yet. Solve a puzzle to get on the board!</p>
+        <p className="leaderboardEmpty">No winnings recorded yet. Solve a puzzle to get on the board!</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Rank</th>
-              <th>Player</th>
-              <th>All-Time Winnings</th>
-              <th>Best Game</th>
-              <th>Games</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sortedEntries.map((entry, index) => (
-              <tr key={entry.playerName}>
-                <td>#{index + 1}</td>
-                <td>{entry.playerName}</td>
-                <td>${entry.allTimeWinnings.toLocaleString()}</td>
-                <td>${entry.bestGameWinnings.toLocaleString()}</td>
-                <td>{entry.gamesPlayed}</td>
+        <div className="leaderboardTableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Player</th>
+                <th>All-Time Winnings</th>
+                <th>Best Game</th>
+                <th>Games</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {sortedEntries.map((entry, index) => (
+                <tr key={entry.playerName}>
+                  <td><span className={`leaderboardRank${index === 0 ? ' topRank' : ''}`}>#{index + 1}</span></td>
+                  <td>{entry.playerName}</td>
+                  <td>${entry.allTimeWinnings.toLocaleString()}</td>
+                  <td>${entry.bestGameWinnings.toLocaleString()}</td>
+                  <td>{entry.gamesPlayed}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
